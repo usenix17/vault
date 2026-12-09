@@ -7,6 +7,7 @@ Terraform configuration for managing [HashiCorp Vault](https://vault.starnix.net
 | File | Resources |
 |------|-----------|
 | `policies.tf` | `admin-policy`, `ssh-root-role` ACL policies |
+| `hermes.tf` | AppRole auth, `hermes` SSH signing role and `hermes-ssh-sign` policy for the Hermes Agent cert timer on bork |
 | `kubernetes.tf` | Kubernetes auth method, Talos cluster config, `cluster-secrets-reader` policy and role |
 
 ## State backend
