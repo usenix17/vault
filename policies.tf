@@ -12,6 +12,19 @@ resource "vault_policy" "admin" {
       capabilities = ["create", "update"]
     }
 
+    # Issue and revoke the hermes-ssh AppRole credential (hermes.tf).
+    path "auth/approle/role/hermes-ssh/role-id" {
+      capabilities = ["read"]
+    }
+
+    path "auth/approle/role/hermes-ssh/secret-id" {
+      capabilities = ["update", "list"]
+    }
+
+    path "auth/approle/role/hermes-ssh/secret-id-accessor/destroy" {
+      capabilities = ["update"]
+    }
+
     # Allow reading the SSH CA public key
     path "ssh-client-signer/config/ca" {
       capabilities = ["read"]
