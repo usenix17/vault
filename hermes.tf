@@ -12,7 +12,9 @@ resource "vault_auth_backend" "approle" {
 # Certificates for the "hermes" account only: hosts map the principal to
 # the local user of the same name. No forwarding, ed25519 keys only.
 resource "vault_ssh_secret_backend_role" "hermes" {
-  backend  = vault_mount.ssh_client_signer.path
+  for_each = local.ssh_signer_mounts
+
+  backend  = each.value
   name     = "hermes"
   key_type = "ca"
 
@@ -32,13 +34,20 @@ resource "vault_ssh_secret_backend_role" "hermes" {
   not_before_duration = "30"
 }
 
+moved {
+  from = vault_ssh_secret_backend_role.hermes
+  to   = vault_ssh_secret_backend_role.hermes["ssh-client-signer"]
+}
+
 resource "vault_policy" "hermes_ssh_sign" {
   name = "hermes-ssh-sign"
 
   policy = <<-EOT
-    path "ssh-client-signer/sign/hermes" {
+    %{for m in keys(local.ssh_signer_mounts)~}
+    path "${m}/sign/hermes" {
       capabilities = ["create", "update"]
     }
+    %{endfor~}
   EOT
 }
 
