@@ -8,9 +8,11 @@ resource "vault_policy" "admin" {
     }
 
     # Allow SSH signing - ONLY default-user role
-    path "ssh-client-signer/sign/default-user" {
+    %{for m in keys(local.ssh_signer_mounts)~}
+    path "${m}/sign/default-user" {
       capabilities = ["create", "update"]
     }
+    %{endfor~}
 
     # Issue and revoke the hermes-ssh AppRole credential (hermes.tf).
     path "auth/approle/role/hermes-ssh/role-id" {
@@ -26,14 +28,18 @@ resource "vault_policy" "admin" {
     }
 
     # Allow reading the SSH CA public key
-    path "ssh-client-signer/config/ca" {
+    %{for m in keys(local.ssh_signer_mounts)~}
+    path "${m}/config/ca" {
       capabilities = ["read"]
     }
+    %{endfor~}
 
     # Allow listing SSH roles (read-only)
-    path "ssh-client-signer/roles/*" {
+    %{for m in keys(local.ssh_signer_mounts)~}
+    path "${m}/roles/*" {
       capabilities = ["list", "read"]
     }
+    %{endfor~}
 
     # Token management
     path "auth/token/lookup-self" {
@@ -87,14 +93,18 @@ resource "vault_policy" "ssh_root_role" {
 
   policy = <<-EOT
     # Allow signing with root-role only
-    path "ssh-client-signer/sign/root-role" {
+    %{for m in keys(local.ssh_signer_mounts)~}
+    path "${m}/sign/root-role" {
       capabilities = ["create", "update"]
     }
+    %{endfor~}
 
     # Allow listing roles to see what's available
-    path "ssh-client-signer/roles/*" {
+    %{for m in keys(local.ssh_signer_mounts)~}
+    path "${m}/roles/*" {
       capabilities = ["read", "list"]
     }
+    %{endfor~}
   EOT
 }
 
